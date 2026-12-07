@@ -21,6 +21,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     permissions:
+      actions: read
       contents: write
       pages: write
       id-token: write
@@ -51,6 +52,29 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+      - name: Wait for site artifact in the Actions API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 45); do
+            count=0
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages" and (.expired | not))] | length' \
+              2>/dev/null) || count=0
+            case "${count}" in
+              ''|*[!0-9]*) count=0 ;;
+            esac
+            if [ "${count}" -gt 0 ]; then
+              echo "github-pages artifact visible to the API on attempt ${attempt}."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::github-pages artifact was uploaded but never appeared in the Actions API within 90s"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment

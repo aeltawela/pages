@@ -14,6 +14,8 @@ The primary GitHub Pages repository used by the [Upload to Pages skill](https://
 
 The repository is configured to publish through GitHub Actions. The workflow in .github/workflows/pages.yml runs on pushes to the default branch, on a daily schedule, and manually. It removes folders whose expiry.json date has passed, commits those deletions, and deploys the site.
 
+After uploading the build artifact, the workflow waits until that artifact is visible in the Actions API before deploying. GitHub sometimes indexes a freshly uploaded artifact with a short delay, and actions/deploy-pages looks the artifact up only once, so deploying immediately can fail with `No artifacts named "github-pages" were found` even though the upload succeeded.
+
 The expiry helper is scripts/expire_pages.py. Each expiring share stores metadata beside its page:
 
     {"expires_on":"YYYY-MM-DD","timezone":"Area/Location"}

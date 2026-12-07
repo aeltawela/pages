@@ -56,8 +56,6 @@ jobs:
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v5
-        with:
-          artifact_name: retry-path-smoke-test
 
       - name: Wait for the artifact service to catch up
         if: steps.deployment.outcome == 'failure'

@@ -52,6 +52,9 @@ jobs:
         with:
           path: site
 
+      - name: Let the artifact service settle
+        run: sleep 10
+
       - name: Deploy to GitHub Pages
         id: deployment
         continue-on-error: true
